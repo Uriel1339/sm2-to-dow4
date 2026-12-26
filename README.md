@@ -26,7 +26,8 @@ Extract from your own copy. The extracted parts belong to their owners and are n
 | Read `.tpl` models from the command line | `tools/extractor` in MrProhaMaster's [Iron Hands Forge](https://github.com/MrProhaMaster/iron-hands-forge), exports skinned GLB | I have not used it. narfman0's notes say it reads patch 15 data |
 | Sample marine without extraction | Saber's Mod Tools on Steam (app 3856330), `ModelConverter/PremadeTemplates/cc_sm_constructor_soldier.blend` | I have not used it. narfman0 counted triangles from it |
 | Decode textures | Pillow | Script below |
-| Bake ambient occlusion | Blender 5.0, Cycles, headless | Used for every part |
+| Bake ambient occlusion | Blender 5.2, Cycles, headless | Use 5.2. I baked these parts in 5.0.1, but 5.0 is buggy |
+| Sculpt your own part | [Nomad Sculpt](https://nomadsculpt.com) | I have not used it. See [Sculpting your own part](#sculpting-your-own-part) |
 
 ## Finding a part
 
@@ -260,6 +261,39 @@ DoW4 does not want a finished albedo. The Army Painter paints by material type, 
 
 DoW4's painting picks a material per triangle. Cut triangles along the material borders on LOD0, or the edges come out jagged.
 
+## Sculpting your own part
+
+You don't have to start from an SM2 part. You can sculpt a separate helmet, pad or ornament, and it goes through the same pack format. You also don't need ZBrush: Nomad Sculpt has the remesh, decimate, UV and bake tools for this.
+
+I have not made a part in Nomad yet. The Nomad steps come from its manual ([files](https://nomadsculpt.com/manual/files), [topology](https://nomadsculpt.com/manual/topology)). The sizes and pack rules are the ones I use for the SM2 parts.
+
+1. **Bring in a reference.** Import the DoW4 helmet or pad you want to replace, as GLB or OBJ, and sculpt around it. Remove it before you export.
+2. **Keep pieces separate.** Make the shell, trim, lenses and ornaments their own objects. Each one can then get one material.
+3. **Sculpt.** Voxel remesh while the shape is still changing. Leave UVs for the end.
+4. **Make the low version.** Clone the sculpt and run Decimate on the clone. The Quad Remesher is an alternative, but it is a paid extra on some platforms.
+5. **Unwrap the low version.** Join the clone's pieces first so they share one UV map. Nomad has two unwrap methods, UVAtlas and BFF.
+6. **Bake the detail.** Use Bake to Texture on the low version with the high one as the source. You need the Normal map. Check that its green points up.
+7. **Make the material map.** Paint every piece in the exact flat colour from the [table below](#pack-format) and bake Color. The bake can blend colours at the borders, so set each pixel to the nearest colour in the table afterwards.
+8. **Export GLB** and finish in Blender 5.2.
+
+Triangle targets for the low version:
+
+| Part | Army Painter only | DoW4 Intercessor's own |
+|---|---|---|
+| Helmet | up to about 18,000 | 740 |
+| Left pauldron | up to about 9,500 | 496 |
+| Right pauldron | up to about 10,400 | 354 |
+
+The middle column is the median SM2 part at LOD0, which works for one unit on show. For battles, aim near the last column.
+
+What is left for Blender:
+
+- **Scale.** Nomad's manual doesn't give its units. Scale the part in Blender: an Intercessor helmet shell is 0.360 m wide.
+- **Ambient occlusion and curvature.** Ambient occlusion isn't among Nomad's bake maps. Make both as in steps 7 and 8 above.
+- **Bones.** The manual doesn't mention skinning. A helmet needs full weight on `head_JNT`. A pauldron needs no weights.
+
+A part you sculpted from scratch contains no game files, so you can share the mesh. Don't leave the imported reference in it.
+
 ## Pack format
 
 This is the format [DoW4 Armoury](https://github.com/Uriel1339/dow4-armoury) reads. Any loader of your own can use it.
@@ -409,6 +443,7 @@ Start from a copy of the unit's own material too, and swap in your textures. The
 - Pieces in a real multiplayer match.
 - Any faction but Space Marines in battle.
 - IndexV2, Iron Hands Forge and the Mod Tools samples. I have not run them.
+- The Nomad Sculpt steps. They come from its manual, and no part has gone through them yet.
 - The rifle and DoW4 whole-unit counts. They are narfman0's, not mine.
 
 ## Credits
@@ -417,6 +452,7 @@ Start from a copy of the unit's own material too, and swap in your textures. The
 - narfman0: triangle counts, the marine part list and tool research in [dow4-notes](https://github.com/narfman0/dow4-notes).
 - MrProhaMaster: Iron Hands Forge.
 - SW.RC: the lighting and wear report.
+- DblArchangel: the idea for the Nomad Sculpt section.
 - Remake: Rem-Forge.
 - BepInEx, HarmonyX, Il2CppInterop, Blender and Pillow.
 
